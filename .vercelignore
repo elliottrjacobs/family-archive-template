@@ -1,0 +1,7 @@
+/portraits/
+/images/
+/.next/
+/node_modules/
+.env*
+*.tsbuildinfo
+/docs/

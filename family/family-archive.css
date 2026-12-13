@@ -1,0 +1,167 @@
+/* Family Archive. Curves (--glide, --spring, --close, --ambient) are set on
+   .ft-root from data.ts; every colour here is a theme token. The portraits are
+   images; the viewer's ambient light is the open portrait itself, blurred. */
+
+.ft-root { position: absolute; inset: 0; }
+
+/* ── Canvas: one world element, moved and scaled by the engine ── */
+.ft-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.ft-stage[data-dragging] { cursor: grabbing; }
+/* Tree ⇄ map: the view leaving fades out while the portraits fly (view-flight.ts). */
+.ft-stage, .fg-stage { transition: opacity 520ms var(--glide), scale 900ms var(--glide), visibility 0s; }
+:is(.ft-stage, .fg-stage)[data-hidden] { opacity: 0; visibility: hidden; transition: opacity 420ms var(--glide), scale 900ms var(--glide), visibility 0s 420ms; }
+.ft-stage[data-hidden] { scale: 1.04; }
+.fg-stage[data-hidden] { scale: 0.94; }
+.fv-layer { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+.fv-clone { position: fixed; object-fit: cover; background: var(--muted); box-shadow: 0 6px 20px -8px color-mix(in oklab, var(--foreground) 40%, transparent); }
+.ft-world { position: absolute; top: 0; left: 0; transform-origin: 0 0; --zoom: 1; }
+.ft-links { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+.ft-link { fill: none; stroke: var(--muted-foreground); stroke-opacity: 0.5; stroke-width: calc(1.5px / var(--zoom)); stroke-dasharray: 1; stroke-linecap: round; transition: stroke 300ms var(--glide), stroke-opacity 300ms var(--glide); animation: ft-draw 700ms var(--glide) calc(var(--g) * 110ms + 240ms) backwards; }
+.ft-links[data-focus] .ft-link { stroke-opacity: 0.16; }
+.ft-links[data-focus] .ft-link[data-on] { stroke: var(--foreground); stroke-opacity: 0.85; stroke-width: calc(2px / var(--zoom)); }
+
+.ft-tile { position: absolute; display: block; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; transition: opacity 300ms var(--glide); animation: ft-rise 630ms var(--glide) calc(var(--g) * 110ms) backwards; -webkit-tap-highlight-color: transparent; }
+.ft-stage[data-dragging] .ft-tile { cursor: grabbing; }
+.ft-tile[data-off] { opacity: 0.28; }
+.ft-img { position: relative; display: block; overflow: hidden; border-radius: 12px; background: var(--muted); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent); transition: transform var(--spring-t) var(--spring), box-shadow 300ms var(--glide); }
+.ft-img > img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.ft-tile[data-lifted] .ft-img { visibility: hidden; }
+.ft-tile:active .ft-img { transform: scale(0.97); }
+.ft-tile:focus-visible .ft-img { outline: 2px solid var(--ring); outline-offset: 3px; }
+.ft-tile[data-current] .ft-img { box-shadow: 0 0 0 2px var(--foreground); }
+.ft-caption { display: grid; margin-top: 8px; padding: 0 2px; font-size: 13px; line-height: 17px; }
+.ft-caption > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) { .ft-stage:not([data-dragging]) .ft-tile:hover .ft-img { transform: scale(1.03); } }
+.ft-link[data-dashed] { stroke-dasharray: 5 6; animation: xv-fade 700ms var(--glide) calc(var(--g) * 110ms + 240ms) backwards; }
+/* "+3": relatives of this person who aren't on this chart; tapping draws the family from them. */
+.ft-more { position: absolute; z-index: 1; min-width: 30px; height: 26px; padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--foreground); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 24px; cursor: pointer; box-shadow: 0 2px 8px -4px color-mix(in oklab, var(--foreground) 35%, transparent); transition: opacity 300ms var(--glide), background-color 200ms var(--glide); animation: ft-rise 630ms var(--glide) calc(var(--g) * 110ms + 200ms) backwards; }
+.ft-more:hover { background: var(--accent); }
+.ft-more:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.ft-more[data-off] { opacity: 0.28; }
+
+/* ── Floating chrome ── */
+.ft-pill { display: flex; align-items: center; padding: 4px; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in oklab, var(--card) 78%, transparent); color: var(--card-foreground); backdrop-filter: blur(18px) saturate(1.2); }
+.ft-top { position: absolute; top: 16px; right: 16px; z-index: 10; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.ft-controls { display: flex; gap: 8px; }
+@media (max-width: 639px) { .ft-zoom { display: none; } }
+.ft-sheet, .ft-story { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 10; width: min(520px, calc(100% - 32px)); padding: 4px 0; border: 1px solid var(--border); border-radius: 22px; background: color-mix(in oklab, var(--card) 86%, transparent); color: var(--card-foreground); backdrop-filter: blur(18px) saturate(1.2); transform: translateX(-50%); animation: ft-pop var(--spring-t) var(--spring) backwards; }
+.ft-sheet-list { display: flex; gap: 4px; overflow-x: auto; padding: 4px 8px 8px; scrollbar-width: none; }
+.ft-person { display: flex; align-items: center; gap: 10px; width: max-content; min-height: 44px; padding: 4px 12px 4px 4px; border-radius: 999px; text-align: left; transition: background-color 200ms var(--glide); }
+.ft-person:hover, .ft-person:active { background: var(--accent); }
+.ft-person img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--muted); }
+.ft-story-step { display: grid; gap: 10px; padding: 2px 0 10px; animation: xv-fade 320ms var(--glide) backwards; }
+.ft-story-memory { display: flex; align-items: center; gap: 10px; margin: 0 8px; padding: 6px 12px 6px 6px; border-radius: 14px; text-align: left; transition: background-color 200ms var(--glide); }
+.ft-story-memory:hover, .ft-story-memory:active { background: var(--accent); }
+.ft-story-memory img, .ft-story-paper { display: grid; place-items: center; flex: none; width: 56px; height: 42px; border-radius: 6px; object-fit: cover; background: var(--muted); color: var(--muted-foreground); }
+.ft-story-paper svg { width: 18px; height: 18px; }
+.ft-line { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); max-width: calc(100% - 32px); gap: 4px; padding-left: 16px; transform: translateX(-50%); animation: ft-pop var(--spring-t) var(--spring) backwards; }
+.ft-slider { position: relative; width: 96px; height: 36px; border-radius: 999px; cursor: ew-resize; touch-action: none; outline: none; }
+@media (pointer: coarse) { .ft-slider { height: 44px; } }
+.ft-slider-track { position: absolute; top: 50%; left: 10px; right: 10px; height: 4px; overflow: hidden; border-radius: 2px; transform: translateY(-50%); transition: height 200ms var(--glide); }
+.ft-slider-fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--fill) * 100%); }
+.ft-slider:hover .ft-slider-track, .ft-slider:focus-visible .ft-slider-track { height: 6px; }
+.ft-slider-thumb { position: absolute; top: 50%; left: calc(10px + (100% - 20px) * var(--fill)); width: 14px; height: 14px; border-radius: 50%; transform: translate(-50%, -50%); transition: scale 200ms var(--glide); }
+.ft-slider:hover .ft-slider-thumb, .ft-slider:focus-visible .ft-slider-thumb { scale: 1.25; }
+.ft-slider:focus-visible .ft-slider-thumb { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* ── Viewer (after Lou Motion's) ── */
+.xv { position: fixed; inset: 0; z-index: 50; overflow: hidden; color: var(--foreground); }
+.xv-scrim { position: absolute; inset: 0; background: color-mix(in oklab, var(--background) 55%, transparent); backdrop-filter: blur(26px) saturate(1.15); animation: xv-fade 440ms var(--glide) backwards; }
+.xv-ambient { position: absolute; inset: -12%; pointer-events: none; background: var(--xv-image) center / cover no-repeat; filter: blur(70px) saturate(1.35); opacity: 0.6; animation: xv-ambient 900ms var(--ambient) 80ms backwards; }
+.xv-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, color-mix(in oklab, var(--background) 30%, transparent) 0%, transparent 24%, transparent 40%, color-mix(in oklab, var(--background) 78%, transparent) 58%, color-mix(in oklab, var(--background) 92%, transparent) 100%); animation: xv-fade 440ms var(--glide) backwards; }
+.xv[data-state="closing"] :is(.xv-scrim, .xv-ambient, .xv-shade) { opacity: 0; animation: none; transition: opacity 360ms var(--close); }
+
+.xv-body { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 20px; overflow-y: auto; overscroll-behavior: contain; padding: 16px 16px calc(88px + env(safe-area-inset-bottom)); }
+.xv-tools { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 2; gap: 2px; transform: translateX(-50%); }
+.xv-tool { animation: xv-pop var(--spring-t) var(--spring) backwards; animation-delay: calc(140ms + 40ms * var(--i)); }
+.xv-tool:active { scale: 0.9; }
+.xv[data-state="closing"] :is(.xv-tools, .xv-info) { opacity: 0; animation: none; transition: opacity 200ms var(--close); }
+
+.xv-stage { position: relative; display: grid; place-items: center; flex: none; width: 100%; height: min(46dvh, 520px); container-type: size; }
+.xv-media { grid-area: 1 / 1; width: min(100cqw, 100cqh * var(--ar)); aspect-ratio: var(--ar); z-index: 1; will-change: transform; }
+.xv-ghost { z-index: 0; pointer-events: none; }
+.xv-frame { width: 100%; height: 100%; overflow: hidden; clip-path: inset(0 round 16px); background: var(--muted); will-change: transform, clip-path; }
+.xv-img { display: block; width: 100%; height: 100%; object-fit: cover; background-size: cover; user-select: none; -webkit-user-select: none; pointer-events: none; }
+
+.xv-relation { animation: xv-fade 400ms linear 200ms backwards; }
+.xv-info { z-index: 1; display: grid; gap: 28px; width: min(760px, 100%); animation: xv-fade 240ms linear 160ms backwards, xv-rise var(--spring-t) var(--spring) 160ms backwards; }
+.xv-after { animation: xv-fade 400ms linear backwards, xv-rise 620ms var(--glide) backwards; animation-delay: min(900ms, calc(var(--rl-base) + var(--rl-lines, 3) * 167ms + 70ms)); }
+.xv-more { animation-delay: calc(var(--rl-base) + 140ms); }
+
+@media (min-width: 760px) {
+  .xv-body { padding-top: 28px; gap: 28px; }
+  .xv-stage { height: min(52dvh, 580px); }
+  .xv-info { grid-template-columns: minmax(0, 1fr) 260px; gap: 48px; }
+}
+
+/* Text reveal: each word rises from below its own clipped wrapper. */
+.rl-word { display: inline-block; overflow: hidden; vertical-align: top; }
+.rl-word > span { display: inline-block; transform: translateY(118%); }
+[data-ready] .rl-word > span { transform: none; animation: rl-rise 720ms var(--glide) backwards; }
+
+@keyframes ft-rise { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
+@keyframes ft-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ft-pop { from { opacity: 0; transform: translate(-50%, 8px) scale(0.9); } }
+@keyframes xv-fade { from { opacity: 0; } }
+@keyframes xv-ambient { from { opacity: 0; transform: scale(1.08); } }
+@keyframes xv-rise { from { transform: translateY(14px); } }
+@keyframes xv-pop { from { opacity: 0; transform: translateY(8px) scale(0.6); } }
+@keyframes rl-rise { from { transform: translateY(118%); } }
+
+/* Dark mode: the initials cards (light SVGs from data.ts, the only data: images) become dark card stock with pale ink of the same hue. */
+.dark img[src^="data:image/svg+xml"] { filter: invert(1) hue-rotate(180deg) saturate(0.55); }
+.dark .xv[data-placeholder] .xv-ambient { filter: invert(1) hue-rotate(180deg) saturate(0.55) blur(70px); }
+
+.ft-heading { z-index: 12; max-width: calc(100% - 480px); }
+.ft-heading:has(details[open]) { z-index: 14; }
+.ft-root:has(.xv) ~ .ft-heading { visibility: hidden; }
+@media (max-width: 720px) {
+  .ft-heading { max-width: 132px; }
+  .ft-top { right: 10px; }
+  .ft-heading, .ft-finds { left: 10px; }
+}
+@media (max-width: 359px) {
+  .ft-top > .ft-pill button { width: 38px; }
+  .ft-heading { max-width: 108px; }
+}
+.fb-empty { position: absolute; bottom: max(84px, calc(env(safe-area-inset-bottom) + 64px)); left: 16px; right: 16px; pointer-events: none; }
+
+/* Horizontal branches. Further generations keep the last shade. */
+.ft-world [data-tone="indigo"] { --branch: #7773da; }
+.ft-world [data-tone="blue"] { --branch: #4b95df; }
+.ft-world [data-tone="teal"] { --branch: #2baea5; }
+.ft-world [data-tone="mint"] { --branch: #36bf80; }
+.fb-link { stroke: color-mix(in oklab, var(--branch) 68%, var(--background)); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.fb-node { position: absolute; }
+.fb-person, .fb-fold {
+  background: color-mix(in oklab, var(--branch) 24%, var(--background));
+  border: 1px solid color-mix(in oklab, var(--branch) 46%, var(--background));
+  cursor: pointer;
+  transition: scale 120ms ease-out;
+}
+.fb-person {
+  width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center;
+  gap: 2px; padding: 4px 13px; text-align: left; border-radius: 9px;
+  font-size: 14px; font-weight: 550; line-height: 17px; overflow-wrap: anywhere;
+}
+.fb-person[data-current] { outline: 2px solid var(--branch); outline-offset: 2px; }
+.fb-years { font-size: 12px; line-height: 14px; font-weight: 400; opacity: 0.76; font-variant-numeric: tabular-nums; }
+.fb-fold {
+  position: absolute; right: -29px; top: calc(50% - 11px);
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+}
+.fb-fold::after { content: ""; position: absolute; inset: -11px -12px -11px -6px; }
+.fb-fold[aria-expanded="false"] { background: color-mix(in oklab, var(--branch) 46%, var(--background)); }
+.fb-node button:focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
+.fb-node button:active { scale: 0.96; }
+@media (hover: hover) {
+  .fb-node button:hover { border-color: var(--branch); background: color-mix(in oklab, var(--branch) 35%, var(--background)); }
+}
+.fb-direction { position: absolute; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); gap: 2px; }
+.fb-direction [aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+@media (prefers-reduced-motion: reduce) { .fb-node button { transition: none; } }
+
+@media (max-width: 639px) {
+  .fb-person { font-size: 16px; line-height: 18px; padding: 2px 10px; }
+  .fb-years { font-size: 14px; line-height: 16px; }
+}

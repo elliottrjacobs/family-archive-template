@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.vercel/
+.DS_Store
+
+# Private records and original photos stay out of the template.
+/content/
+/images/
+/portraits/
+/public/

@@ -1,0 +1,45 @@
+/* Family Archive: memories. Prints, letters and recipe cards are the subject,
+   so their paper and ink colours are fixed here on purpose; everything around
+   them (scrim, captions, buttons) uses theme tokens. */
+
+.fm-row { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.fm-thumb { display: block; width: 112px; flex: none; scroll-snap-align: start; border-radius: 6px; text-align: left; transition: translate 200ms var(--glide); }
+.fm-thumb:active { translate: 0 1px; }
+.fm-thumb:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.fm-thumb-photo, .fm-thumb-paper { display: block; width: 112px; height: 84px; border-radius: 4px; box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.5); }
+.fm-thumb-photo { object-fit: cover; background: var(--muted); }
+.fm-thumb-paper { position: relative; overflow: hidden; background: #f3ecdc; /* letter paper */ }
+.fm-thumb-paper[data-kind="recipe"] { background: #fbf8ef; /* index card */ }
+.fm-thumb-lines { position: absolute; inset: 14px 12px 10px; background: repeating-linear-gradient(to bottom, transparent 0 8px, rgb(43 38 32 / 0.28) 8px 9px); }
+.fm-thumb-paper[data-kind="recipe"] .fm-thumb-lines { inset: 10px 0 0; background: linear-gradient(to bottom, rgb(196 64 64 / 0.5) 0 1px, transparent 1px) top / 100% 100% no-repeat, repeating-linear-gradient(to bottom, transparent 0 9px, rgb(80 120 170 / 0.3) 9px 10px); }
+@media (hover: hover) { .fm-thumb:hover { translate: 0 -2px; } }
+
+.fm { position: fixed; inset: 0; z-index: 60; color: var(--foreground); }
+.fm-scrim { position: absolute; inset: 0; background: color-mix(in oklab, var(--background) 72%, transparent); backdrop-filter: blur(22px) saturate(1.1); animation: xv-fade 320ms var(--glide) backwards; }
+.fm-body { position: absolute; inset: 0; display: grid; place-items: center; overflow-y: auto; overscroll-behavior: contain; padding: 24px 16px calc(96px + env(safe-area-inset-bottom)); }
+.fm-item { display: grid; gap: 18px; width: min(680px, 100%); animation: xv-fade 260ms linear backwards, xv-rise var(--spring-t) var(--spring) backwards; }
+.fm-caption { width: min(560px, 100%); justify-self: center; }
+.fm-tools { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 2; gap: 2px; transform: translateX(-50%); animation: ft-pop var(--spring-t) var(--spring) backwards; }
+
+/* A print with a white border; a painting on a wider mat. */
+.fm-print { justify-self: center; padding: 10px; background: #f7f4ee; box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.6); rotate: -0.6deg; }
+.fm-print[data-painting] { padding: 22px; background: #efe9dc; }
+.fm-print img { display: block; width: 100%; max-height: 62dvh; object-fit: contain; }
+
+/* Writing paper and an index card, in ink. */
+.fm-paper { justify-self: center; width: min(560px, 100%); padding: 28px 30px 30px; color: #2b2620; font-family: Georgia, "Times New Roman", serif; font-size: 16px; line-height: 1.65; box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.6); }
+.fm-letter { background: #f4eddc; rotate: 0.4deg; }
+.fm-letter p + p { margin-top: 0.8em; }
+.fm-letter[data-postcard] { background: #f7f2e6; border-left: 6px solid #c9b48a; }
+.fm-dateline { text-align: right; font-style: italic; }
+.fm-salutation { margin-top: 1em; }
+.fm-sign { margin-top: 1.2em !important; font-style: italic; }
+.fm-note { margin-top: 1.4em !important; color: #6b6258; font-size: 13px; }
+.fm-recipe { background: linear-gradient(to bottom, transparent 58px, rgb(196 64 64 / 0.45) 58px 60px, transparent 60px), repeating-linear-gradient(to bottom, #fbf8ef 0 27px, rgb(80 120 170 / 0.28) 27px 28px); background-color: #fbf8ef; line-height: 28px; rotate: -0.4deg; }
+.fm-recipe-title { margin-bottom: 18px; font-size: 20px; line-height: 30px; }
+.fm-ingredients { margin-bottom: 14px; padding-left: 1.1em; list-style: "– "; }
+.fm-method { padding-left: 1.3em; list-style: decimal; }
+
+@media (min-width: 640px) {
+  .fm-paper { padding: 40px 48px 44px; font-size: 17px; }
+}
